@@ -1,0 +1,53 @@
+# Full PR-Agent configuration with OpenCode integration
+# Drop this in your repo root as .pr_agent.toml
+# or as pr_agent/settings/configuration.toml
+
+[config]
+# Use "opencode" for deep reviews via OpenCode server
+# Use "litellm" for standard LLM (default)
+ai_handler = "opencode"
+git_provider = "bitbucket"  # or "github", "gitlab"
+
+# Layer 1: Point standard LiteLLM at Luthien proxy (when ai_handler = "litellm")
+[litellm]
+# api_base = "http://luthien-proxy:8080/v1"
+# extra_headers = {x-agent = "pr-review", x-session-source = "pr-agent"}
+
+# Layer 2 & 3: OpenCode server settings (when ai_handler = "opencode")
+[opencode]
+base_url = "http://localhost:4096"        # OpenCode server URL
+model_id = "anthropic/claude-sonnet-4-5" # Model to use inside OpenCode
+workdir = "/tmp"                          # Default workdir (overridden per-PR for deep reviews)
+timeout = 300                             # Seconds to wait for response
+
+# Bitbucket Cloud
+[bitbucket]
+bearer_token = "<your-bitbucket-app-password-or-oauth-token>"
+
+# Bitbucket Server (on-premise)
+# [bitbucket_server]
+# url = "https://bitbucket.yourcompany.com"
+# bearer_token = "<your-token>"
+# webhook_secret = "<hmac-secret>"
+
+# PR-Agent reviewer settings
+[pr_reviewer]
+persistent_comment = true
+num_max_findings = 5
+extra_instructions = "Focus on security, correctness, and test coverage. Always cite file paths and line numbers."
+
+# Code suggestions
+[pr_code_suggestions]
+num_code_suggestions_per_chunk = 4
+commitable_code_suggestions = true
+focus_only_on_problems = true
+
+# Auto-run these commands when a PR is opened
+[bitbucket_app]
+pr_commands = ["/describe", "/review --pr_reviewer.require_security_review=true"]
+
+# To also enable deep review automatically:
+# pr_commands = ["/describe", "/review", "/deepreview"]
+
+[github_app]
+pr_commands = ["/describe", "/review", "/improve"]
