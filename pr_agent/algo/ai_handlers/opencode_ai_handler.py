@@ -3,8 +3,6 @@
 Drop-in replacement for LiteLLMAIHandler that delegates to a running
 OpenCode server via the opencode-ai Python SDK.
 
-The OpenCode server must have the opencode-luthien plugin loaded so all
-session.chat() calls are automatically routed through the Luthien proxy
 with session context headers injected.
 
 Install:
@@ -47,7 +45,6 @@ class OpenCodeAIHandler(BaseAiHandler):
 
     Uses the opencode-ai Python SDK to create isolated sessions per
     review, send prompts as chat messages, and extract text responses.
-    The opencode-luthien plugin on the server side handles Luthien routing.
     """
 
     def __init__(self):

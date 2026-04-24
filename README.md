@@ -1,19 +1,18 @@
 # opencode-pr-review
 
-> Deep, context-aware automated PR reviews — integrating [OpenCode](https://github.com/sst/opencode) into [PR-Agent](https://github.com/The-PR-Agent/pr-agent) via the [opencode-ai Python SDK](https://github.com/anomalyco/opencode-sdk-python), with full Bitbucket support and transparent routing through the [Luthien](https://luthien.ai) proxy.
+> Deep, context-aware automated PR reviews — integrating [OpenCode](https://github.com/sst/opencode) into [PR-Agent](https://github.com/The-PR-Agent/pr-agent) via the [opencode-ai Python SDK](https://github.com/anomalyco/opencode-sdk-python), with full Bitbucket support.
 
 ## TL;DR
 
 PR-Agent is the right base. It already ships Bitbucket Cloud + Bitbucket Server support, a mature diff pipeline, and a clean `BaseAiHandler` interface.
 
-This repo adds **OpenCode as a drop-in AI backend** — replacing the default single-shot LLM call with multi-turn, repo-aware reasoning — and routes every review call through the `opencode-luthien` plugin for observability and policy enforcement via Luthien.
+This repo adds **OpenCode as a drop-in AI backend** — replacing the default single-shot LLM call with multi-turn, repo-aware reasoning.
 
 ```
 Bitbucket/GitHub webhook
   → PR-Agent webhook server
   → OpenCodeAIHandler (this repo)
   → opencode-ai SDK → OpenCode server
-  → opencode-luthien plugin → Luthien proxy
   → LLM provider
   → review posted back to PR
 ```
@@ -31,7 +30,7 @@ See [`docs/analysis.md`](docs/analysis.md) for the full breakdown. Short answer:
 ```
 docs/
   analysis.md            Strategic analysis: PR-Agent vs pr-review-agent
-  architecture.md        Full integration architecture (3 layers)
+  architecture.md        Full integration architecture (2 layers)
   opencode-sdk.md        opencode-ai SDK reference notes
 pr_agent/
   algo/ai_handlers/
@@ -54,9 +53,7 @@ pip install opencode-ai
 ### 2. Ensure OpenCode Server is Running
 
 ```bash
-# OpenCode server must be running with opencode-luthien plugin loaded
-# in ~/.config/opencode/opencode.json:
-# { "plugins": ["opencode-luthien"] }
+# Start the OpenCode server
 opencode serve --port 4096
 ```
 
@@ -79,7 +76,7 @@ Copy `pr_agent/algo/ai_handlers/opencode_ai_handler.py` into your PR-Agent insta
 
 ### 5. Configure Bitbucket
 
-PR-Agent's `BitbucketProvider` works out of the box — nothing special required:
+PR-Agent's `BitbucketProvider` works out of the box:
 
 ```toml
 [config]
@@ -95,9 +92,8 @@ Point your Bitbucket webhook at `http://<your-server>/webhook`.
 
 | Layer | What | Time |
 |---|---|---|
-| **1** | Point LiteLLM `api_base` at Luthien proxy | 1 day |
-| **2** | `OpenCodeAIHandler` for all `/review`, `/improve` calls | 3–5 days |
-| **3** | `PRDeepReview` tool with full repo clone access | 1–2 weeks |
+| **1** | `OpenCodeAIHandler` for all `/review`, `/improve` calls | 3–5 days |
+| **2** | `PRDeepReview` tool with full repo clone access | 1–2 weeks |
 
 See [`docs/architecture.md`](docs/architecture.md) for full details.
 

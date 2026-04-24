@@ -25,7 +25,6 @@ Adding Bitbucket to it means rebuilding most of what PR-Agent already ships, exc
 - **BitbucketProvider** (Cloud) + **BitbucketServerProvider** (on-premise) with webhook servers
 - Mature diff compression pipeline with token budgeting (soft/hard thresholds)
 - `BaseAiHandler` abstraction — plug any AI backend without touching providers
-- LiteLLM with configurable `api_base` — redirectable to any proxy (e.g. Luthien)
 - Per-repo `.pr_agent.toml` config, `extra_instructions`, `best_practices.md` injection
 - Self-reflection loop in `/improve` (scores suggestions 0–10, filters low quality)
 - Committable inline suggestions on Bitbucket
@@ -54,7 +53,6 @@ The `BaseAiHandler.chat_completion(model, system, user)` interface is the **sing
 | File exploration | ✅ Reads related files beyond diff | ❌ Diff only |
 | Test verification | ✅ Checks if tests exist/cover changes | ❌ No |
 | Session continuity | ✅ Context persists across turns | ❌ Stateless |
-| Luthien routing | ✅ Via opencode-luthien plugin | ❌ Direct LLM |
 
 ## Bitbucket Specifically
 
@@ -69,4 +67,3 @@ You configure it with 5 lines of TOML and point your Bitbucket webhook at the se
 
 ## Conclusion
 
-Build on PR-Agent's shoulders. The `BaseAiHandler` interface is your integration point. OpenCode becomes the "brain" while PR-Agent handles all platform plumbing — including Bitbucket. The `opencode-luthien` plugin threads Luthien's session routing and observability through the entire stack.

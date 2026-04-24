@@ -8,12 +8,7 @@
 ai_handler = "opencode"
 git_provider = "bitbucket"  # or "github", "gitlab"
 
-# Layer 1: Point standard LiteLLM at Luthien proxy (when ai_handler = "litellm")
-[litellm]
-# api_base = "http://luthien-proxy:8080/v1"
-# extra_headers = {x-agent = "pr-review", x-session-source = "pr-agent"}
-
-# Layer 2 & 3: OpenCode server settings (when ai_handler = "opencode")
+# OpenCode server settings
 [opencode]
 base_url = "http://localhost:4096"        # OpenCode server URL
 model_id = "anthropic/claude-sonnet-4-5" # Model to use inside OpenCode

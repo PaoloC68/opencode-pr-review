@@ -96,6 +96,5 @@ async for event in stream:
 
 - The SDK talks to a **running OpenCode server** (not to an LLM directly)
 - OpenCode server URL: `http://localhost:4096` by default
-- The server must have the `opencode-luthien` plugin loaded to route through Luthien
 - Sessions are isolated — each PR review gets its own session context
 - `session.init(workdir=...)` is critical — sets the working directory OpenCode operates in
